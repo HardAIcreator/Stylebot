@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>✨ Style Text</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #ff6b6b 100%);
+            min-height: 100vh;
+            padding: 16px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            width: 200%;
+            height: 200%;
+            top: -50%;
+            left: -50%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: particles 20s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes particles {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            100% { transform: translate(50px, 50px) rotate(10deg); }
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 40px;
+            padding: 24px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.3), 
+                        0 0 0 2px rgba(255,255,255,0.5) inset,
+                        0 0 30px rgba(102, 126, 234, 0.5);
+            position: relative;
+            z-index: 1;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        h1 {
+            font-size: 42px;
+            background: linear-gradient(135deg, #667eea, #764ba2, #ff6b6b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+            text-align: center;
+            font-weight: 900;
+            letter-spacing: -0.5px;
+            text-shadow: 3px 3px 10px rgba(102, 126, 234, 0.3);
+            position: relative;
+        }
+
+        h1::after {
+            content: '✨';
+            position: absolute;
+            font-size: 24px;
+            top: -10px;
+            right: 20px;
+            animation: sparkle 2s infinite;
+        }
+
+        @keyframes sparkle {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.2); }
+        }
+
+        .latin-hint {
+            text-align: center;
+            background: linear-gradient(135deg, #667eea20, #764ba220, #ff6b6b20);
+            color: #764ba2;
+            font-size: 15px;
+            font-weight: 700;
+            margin: 15px auto 25px;
+            padding: 12px 24px;
+            border-radius: 50px;
+            display: inline-block;
+            width: auto;
+            margin-left: auto;
+            margin-right: auto;
+            border: 2px solid #764ba240;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        .input-wrapper {
+            position: relative;
+            margin-bottom: 30px;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 20px;
+            border: 3px solid transparent;
+            border-radius: 30px;
+            font-size: 18px;
+            resize: none;
+            transition: all 0.3s;
+            background: linear-gradient(white, white) padding-box,
+                        linear-gradient(135deg, #667eea, #764ba2, #ff6b6b) border-box;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            font-family: inherit;
+        }
+
+        textarea:focus {
+            outline: none;
+            transform: scale(1.02);
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.3);
+        }
+
+        .char-counter {
+            position: absolute;
+            bottom: 12px;
+            right: 15px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            padding: 6px 15px;
+            border-radius: 30px;
+            font-size: 13px;
+            color: white;
+            font-weight: 600;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+            backdrop-filter: blur(5px);
+        }
+
+        .category-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            overflow-x: auto;
+            padding: 10px 5px;
+            scrollbar-width: none;
+            flex-wrap: wrap;
+            justify-content: center;
+            background: rgba(255,255,255,0.3);
+            border-radius: 40px;
+            backdrop-filter: blur(10px);
+        }
+
+        .category-tabs::-webkit-scrollbar {
+            display: none;
+        }
+
+        .category-tab {
+            padding: 10px 20px;
+            background: white;
+            border-radius: 40px;
+            font-size: 14px;
+            font-weight: 700;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.3s;
+            white-space: nowrap;
+            border: 2px solid transparent;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .category-tab:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+            border-color: #667eea;
+        }
+
+        .category-tab.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .styles-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+            max-height: 350px;
+            overflow-y: auto;
+            padding: 10px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 30px;
+            backdrop-filter: blur(5px);
+        }
+
+        .style-card {
+            background: white;
+            border: 2px solid transparent;
+            border-radius: 25px;
+            padding: 15px 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            user-select: none;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .style-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #667eea, #764ba2, #ff6b6b);
+            transform: translateX(-100%);
+            transition: transform 0.5s;
+        }
+
+        .style-card:hover::before {
+            transform: translateX(0);
+        }
+
+        .style-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 20px 30px rgba(102, 126, 234, 0.3);
+            border-color: #667eea;
+        }
+
+        .style-card.active {
+            background: linear-gradient(135deg, #f5f7ff, #f0f2ff);
+            border-color: #764ba2;
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .style-card.active::after {
+            content: '✓';
+            position: absolute;
+            top: 5px;
+            right: 8px;
+            color: #764ba2;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .style-name {
+            font-size: 11px;
+            color: #888;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 800;
+        }
+
+        .style-preview {
+            font-size: 24px;
+            font-weight: 600;
+            color: #333;
+            word-break: break-word;
+            min-height: 40px;
+            line-height: 1.3;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .result-container {
+            background: linear-gradient(white, white) padding-box,
+                        linear-gradient(135deg, #667eea, #764ba2, #ff6b6b) border-box;
+            border-radius: 40px;
+            padding: 25px;
+            margin: 30px 0 15px;
+            border: 4px solid transparent;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result-container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.3) 1px, transparent 1px);
+            background-size: 30px 30px;
+            animation: shine 10s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes shine {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            100% { transform: translate(30px, 30px) rotate(5deg); }
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .result-label {
+            font-size: 16px;
+            font-weight: 800;
+            color: #764ba2;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .result-label span {
+            background: linear-gradient(135deg, #667eea20, #764ba220);
+            padding: 5px 15px;
+            border-radius: 30px;
+            font-size: 12px;
+            color: #667eea;
+            border: 2px solid #667eea40;
+        }
+
+        .copy-button {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 40px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+            border: 2px solid white;
+            letter-spacing: 0.5px;
+        }
+
+        .copy-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.5);
+        }
+
+        .copy-button:active {
+            transform: scale(0.95);
+        }
+
+        .copy-button.copied {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+        }
+
+        .result-text {
+            font-size: 42px;
+            word-break: break-word;
+            text-align: center;
+            padding: 30px 15px;
+            background: white;
+            border-radius: 30px;
+            border: 3px dashed #764ba2;
+            min-height: 140px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            letter-spacing: 2px;
+            user-select: text;
+            cursor: text;
+            line-height: 1.4;
+            position: relative;
+            z-index: 1;
+            box-shadow: inset 0 5px 15px rgba(0,0,0,0.05);
+            color: #333;
+            -webkit-tap-highlight-color: rgba(102, 126, 234, 0.3);
+            -webkit-touch-callout: text;
+        }
+
+        .result-text::selection {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            color: #333;
+            font-size: 14px;
+            font-weight: 500;
+            padding: 12px 24px;
+            background: white;
+            border-radius: 50px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.2);
+            border: 2px solid #667eea40;
+        }
+
+        .style-count {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            padding: 6px 18px;
+            border-radius: 40px;
+            color: white;
+            font-weight: 700;
+            border: 2px solid rgba(255,255,255,0.5);
+            box-shadow: 0 4px 10px rgba(102, 126, 234, 0.3);
+        }
+
+        .stats span:last-child {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .magic-button {
+            width: 60px;
+            height: 60px;
+            border-radius: 30px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+            border: 3px solid white;
+            transition: all 0.3s;
+            animation: bounce 2s infinite;
+            z-index: 1000;
+        }
+
+        .magic-button:hover {
+            transform: scale(1.1) rotate(90deg);
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.6);
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        @media (max-width: 600px) {
+            .styles-grid {
+                grid-template-columns: repeat(2, 1fr);
+                max-height: 300px;
+            }
+            
+            .result-text {
+                font-size: 32px;
+                padding: 20px 10px;
+                min-height: 120px;
+            }
+            
+            .magic-button {
+                width: 50px;
+                height: 50px;
+                font-size: 20px;
+                bottom: 20px;
+                right: 20px;
+            }
+
+            .result-header {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .copy-button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Style Text</h1>
+        <div class="latin-hint">✨ Вводи только английские буквы ✨</div>
+        
+        <div class="input-wrapper">
+            <textarea id="inputText" rows="2" placeholder="Например: Hello World..." maxlength="30"></textarea>
+            <div class="char-counter" id="charCounter">0/30</div>
+        </div>
+
+        <div class="category-tabs">
+            <div class="category-tab active" onclick="filterStyles('all')">Все 🔥</div>
+            <div class="category-tab" onclick="filterStyles('gothic')">Готика 🦇</div>
+            <div class="category-tab" onclick="filterStyles('asian')">Азия 🗾</div>
+            <div class="category-tab" onclick="filterStyles('egypt')">Египет 🔺</div>
+            <div class="category-tab" onclick="filterStyles('cursive')">Курсив ✍️</div>
+            <div class="category-tab" onclick="filterStyles('effects')">Эффекты ⚡</div>
+            <div class="category-tab" onclick="filterStyles('math')">Наука 📐</div>
+            <div class="category-tab" onclick="filterStyles('double')">Двойные 🔢</div>
+            <div class="category-tab" onclick="filterStyles('circles')">Круги ⭕</div>
+            <div class="category-tab" onclick="filterStyles('squares')">Квадраты 🔲</div>
+        </div>
+
+        <div class="styles-grid" id="stylesGrid"></div>
+
+        <div class="result-container">
+            <div class="result-header">
+                <div class="result-label">
+                    🎨 ТВОЙ РЕЗУЛЬТАТ 
+                    <span id="activeStyleName">Готический Hard</span>
+                </div>
+                <button class="copy-button" onclick="copyResult()">
+                    📋 КОПИРОВАТЬ
+                </button>
+            </div>
+            <div id="resultText" class="result-text">✨ Напиши что-нибудь...</div>
+        </div>
+        
+        <div class="stats">
+            <span class="style-count" id="styleCount">0 стилей</span>
+            <span>👆 Или нажми кнопку КОПИРОВАТЬ</span>
+        </div>
+    </div>
+
+    <div class="magic-button" onclick="randomStyle()" title="Случайный стиль">
+        🎲
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+        tg.ready();
+
+        // СТИЛИ
+        const styles = [
+            // GOTHIC
+            { 
+                name: "Готический Hard", 
+                category: "gothic",
+                chars: { 'a':'𝔞', 'b':'𝔟', 'c':'𝔠', 'd':'𝔡', 'e':'𝔢', 'f':'𝔣', 'g':'𝔤', 'h':'𝔥', 'i':'𝔦', 'j':'𝔧', 'k':'𝔨', 'l':'𝔩', 'm':'𝔪', 'n':'𝔫', 'o':'𝔬', 'p':'𝔭', 'q':'𝔮', 'r':'𝔯', 's':'𝔰', 't':'𝔱', 'u':'𝔲', 'v':'𝔳', 'w':'𝔴', 'x':'𝔵', 'y':'𝔶', 'z':'𝔷' } 
+            },
+            { 
+                name: "Готика жирная", 
+                category: "gothic",
+                chars: { 'a':'𝖆', 'b':'𝖇', 'c':'𝖈', 'd':'𝖉', 'e':'𝖊', 'f':'𝖋', 'g':'𝖌', 'h':'𝖍', 'i':'𝖎', 'j':'𝖏', 'k':'𝖐', 'l':'𝖑', 'm':'𝖒', 'n':'𝖓', 'o':'𝖔', 'p':'𝖕', 'q':'𝖖', 'r':'𝖗', 's':'𝖘', 't':'𝖙', 'u':'𝖚', 'v':'𝖛', 'w':'𝖜', 'x':'𝖝', 'y':'𝖞', 'z':'𝖟' } 
+            },
+            
+            // ASIAN
+            { 
+                name: "Японский", 
+                category: "asian",
+                chars: { 'a':'ﾑ', 'b':'乃', 'c':'¢', 'd':'刀', 'e':'乇', 'f':'ｷ', 'g':'ｇ', 'h':'ん', 'i':'ﾉ', 'j':'ﾌ', 'k':'ｋ', 'l':'ﾚ', 'm':'ﾶ', 'n':'刀', 'o':'の', 'p':'ｐ', 'q':'㋩', 'r':'尺', 's':'ｓ', 't':'ｲ', 'u':'ひ', 'v':'√', 'w':'山', 'x':'ﾒ', 'y':'ﾘ', 'z':'乙' } 
+            },
+            { 
+                name: "Китайский", 
+                category: "asian",
+                chars: { 'a':'丹', 'b':'乃', 'c':'匚', 'd':'刀', 'e':'乇', 'f':'下', 'g':'g', 'h':'卄', 'i':'工', 'j':'丁', 'k':'长', 'l':'乚', 'm':'从', 'n':'几', 'o':'口', 'p':'尸', 'q':'㑄', 'r':'尺', 's':'丂', 't':'丅', 'u':'凵', 'v':'リ', 'w':'山', 'x':'乂', 'y':'丫', 'z':'乙' } 
+            },
+            
+            // EGYPT
+            { 
+                name: "Египет", 
+                category: "egypt",
+                chars: { 'a':'ꍏ', 'b':'ꌃ', 'c':'ꉓ', 'd':'ꀷ', 'e':'ꍟ', 'f':'ꎇ', 'g':'ꁅ', 'h':'ꃅ', 'i':'ꀤ', 'j':'꒻', 'k':'ꀘ', 'l':'꒒', 'm':'ꎭ', 'n':'ꈤ', 'o':'ꂦ', 'p':'ᖘ', 'q':'ꆰ', 'r':'ꋪ', 's':'ꌚ', 't':'꓄', 'u':'ꀎ', 'v':'ꀰ', 'w':'ꅐ', 'x':'ꉧ', 'y':'ꌩ', 'z':'ꁴ' } 
+            },
+            
+            // EFFECTS
+            { 
+                name: "Неон", 
+                category: "effects",
+                chars: { 'a':'ᴀ', 'b':'ʙ', 'c':'ᴄ', 'd':'ᴅ', 'e':'ᴇ', 'f':'ғ', 'g':'ɢ', 'h':'ʜ', 'i':'ɪ', 'j':'ᴊ', 'k':'ᴋ', 'l':'ʟ', 'm':'ᴍ', 'n':'ɴ', 'o':'ᴏ', 'p':'ᴘ', 'q':'ǫ', 'r':'ʀ', 's':'s', 't':'ᴛ', 'u':'ᴜ', 'v':'ᴠ', 'w':'ᴡ', 'x':'x', 'y':'ʏ', 'z':'ᴢ' } 
+            },
+            { 
+                name: "Дым", 
+                category: "effects",
+                chars: { 'a':'₳', 'b':'฿', 'c':'₵', 'd':'Đ', 'e':'Ɇ', 'f':'₣', 'g':'₲', 'h':'Ⱨ', 'i':'ł', 'j':'J', 'k':'₭', 'l':'Ⱡ', 'm':'₥', 'n':'₦', 'o':'Ø', 'p':'₱', 'q':'Q', 'r':'Ɽ', 's':'₴', 't':'₮', 'u':'Ʉ', 'v':'V', 'w':'₩', 'x':'Ӿ', 'y':'Ɏ', 'z':'Ⱬ' } 
+            },
+            
+            // CURSIVE
+            { 
+                name: "Скрипт", 
+                category: "cursive",
+                chars: { 'a':'𝒶', 'b':'𝒷', 'c':'𝒸', 'd':'𝒹', 'e':'ℯ', 'f':'𝒻', 'g':'ℊ', 'h':'𝒽', 'i':'𝒾', 'j':'𝒿', 'k':'𝓀', 'l':'𝓁', 'm':'𝓂', 'n':'𝓃', 'o':'ℴ', 'p':'𝓅', 'q':'𝓆', 'r':'𝓇', 's':'𝓈', 't':'𝓉', 'u':'𝓊', 'v':'𝓋', 'w':'𝓌', 'x':'𝓍', 'y':'𝓎', 'z':'𝓏' } 
+            },
+            { 
+                name: "Скрипт жирный", 
+                category: "cursive",
+                chars: { 'a':'𝓪', 'b':'𝓫', 'c':'𝓬', 'd':'𝓭', 'e':'𝓮', 'f':'𝓯', 'g':'𝓰', 'h':'𝓱', 'i':'𝓲', 'j':'𝓳', 'k':'𝓴', 'l':'𝓵', 'm':'𝓶', 'n':'𝓷', 'o':'𝓸', 'p':'𝓹', 'q':'𝓺', 'r':'𝓻', 's':'𝓼', 't':'𝓽', 'u':'𝓾', 'v':'𝓿', 'w':'𝔀', 'x':'𝔁', 'y':'𝔂', 'z':'𝔃' } 
+            },
+            { 
+                name: "Курсив", 
+                category: "cursive",
+                chars: { 'a':'𝘢', 'b':'𝘣', 'c':'𝘤', 'd':'𝘥', 'e':'𝘦', 'f':'𝘧', 'g':'𝘨', 'h':'𝘩', 'i':'𝘪', 'j':'𝘫', 'k':'𝘬', 'l':'𝘭', 'm':'𝘮', 'n':'𝘯', 'o':'𝘰', 'p':'𝘱', 'q':'𝘲', 'r':'𝘳', 's':'𝘴', 't':'𝘵', 'u':'𝘶', 'v':'𝘷', 'w':'𝘸', 'x':'𝘹', 'y':'𝘺', 'z':'𝘻' } 
+            },
+            { 
+                name: "Курсив жирный", 
+                category: "cursive",
+                chars: { 'a':'𝙖', 'b':'𝙗', 'c':'𝙘', 'd':'𝙙', 'e':'𝙚', 'f':'𝙛', 'g':'𝙜', 'h':'𝙝', 'i':'𝙞', 'j':'𝙟', 'k':'𝙠', 'l':'𝙡', 'm':'𝙢', 'n':'𝙣', 'o':'𝙤', 'p':'𝙥', 'q':'𝙦', 'r':'𝙧', 's':'𝙨', 't':'𝙩', 'u':'𝙪', 'v':'𝙫', 'w':'𝙬', 'x':'𝙭', 'y':'𝙮', 'z':'𝙯' } 
+            },
+            
+            // MATH
+            { 
+                name: "Греческий", 
+                category: "math",
+                chars: { 'a':'α', 'b':'β', 'c':'χ', 'd':'δ', 'e':'ε', 'f':'φ', 'g':'γ', 'h':'η', 'i':'ι', 'j':'ϳ', 'k':'κ', 'l':'λ', 'm':'μ', 'n':'ν', 'o':'ο', 'p':'π', 'q':'θ', 'r':'ρ', 's':'σ', 't':'τ', 'u':'υ', 'v':'ς', 'w':'ω', 'x':'ξ', 'y':'ψ', 'z':'ζ' } 
+            },
+            
+            // DOUBLE
+            { 
+                name: "Двойной", 
+                category: "double",
+                chars: { 'a':'𝕒', 'b':'𝕓', 'c':'𝕔', 'd':'𝕕', 'e':'𝕖', 'f':'𝕗', 'g':'𝕘', 'h':'𝕙', 'i':'𝕚', 'j':'𝕛', 'k':'𝕜', 'l':'𝕝', 'm':'𝕞', 'n':'𝕟', 'o':'𝕠', 'p':'𝕡', 'q':'𝕢', 'r':'𝕣', 's':'𝕤', 't':'𝕥', 'u':'𝕦', 'v':'𝕧', 'w':'𝕨', 'x':'𝕩', 'y':'𝕪', 'z':'𝕫' } 
+            },
+            { 
+                name: "Двойной заглавные", 
+                category: "double",
+                chars: { 'A':'𝔸', 'B':'𝔹', 'C':'ℂ', 'D':'𝔻', 'E':'𝔼', 'F':'𝔽', 'G':'𝔾', 'H':'ℍ', 'I':'𝕀', 'J':'𝕁', 'K':'𝕂', 'L':'𝕃', 'M':'𝕄', 'N':'ℕ', 'O':'𝕆', 'P':'ℙ', 'Q':'ℚ', 'R':'ℝ', 'S':'𝕊', 'T':'𝕋', 'U':'𝕌', 'V':'𝕍', 'W':'𝕎', 'X':'𝕏', 'Y':'𝕐', 'Z':'ℤ' } 
+            },
+            
+            // CIRCLES
+            { 
+                name: "Кружочки", 
+                category: "circles",
+                chars: { 'a':'ⓐ', 'b':'ⓑ', 'c':'ⓒ', 'd':'ⓓ', 'e':'ⓔ', 'f':'ⓕ', 'g':'ⓖ', 'h':'ⓗ', 'i':'ⓘ', 'j':'ⓙ', 'k':'ⓚ', 'l':'ⓛ', 'm':'ⓜ', 'n':'ⓝ', 'o':'ⓞ', 'p':'ⓟ', 'q':'ⓠ', 'r':'ⓡ', 's':'ⓢ', 't':'ⓣ', 'u':'ⓤ', 'v':'ⓥ', 'w':'ⓦ', 'x':'ⓧ', 'y':'ⓨ', 'z':'ⓩ' } 
+            },
+            { 
+                name: "Кружочки черные", 
+                category: "circles",
+                chars: { 'a':'🅐', 'b':'🅑', 'c':'🅒', 'd':'🅓', 'e':'🅔', 'f':'🅕', 'g':'🅖', 'h':'🅗', 'i':'🅘', 'j':'🅙', 'k':'🅚', 'l':'🅛', 'm':'🅜', 'n':'🅝', 'o':'🅞', 'p':'🅟', 'q':'🅠', 'r':'🅡', 's':'🅢', 't':'🅣', 'u':'🅤', 'v':'🅥', 'w':'🅦', 'x':'🅧', 'y':'🅨', 'z':'🅩' } 
+            },
+            
+            // SQUARES
+            { 
+                name: "Квадратный", 
+                category: "squares",
+                chars: { 'a':'🄰', 'b':'🄱', 'c':'🄲', 'd':'🄳', 'e':'🄴', 'f':'🄵', 'g':'🄶', 'h':'🄷', 'i':'🄸', 'j':'🄹', 'k':'🄺', 'l':'🄻', 'm':'🄼', 'n':'🄽', 'o':'🄾', 'p':'🄿', 'q':'🅀', 'r':'🅁', 's':'🅂', 't':'🅃', 'u':'🅄', 'v':'🅅', 'w':'🅆', 'x':'🅇', 'y':'🅈', 'z':'🅉' } 
+            },
+            
+            // BOLD/REGULAR
+            { 
+                name: "Жирный", 
+                category: "fancy",
+                chars: { 'a':'𝗮', 'b':'𝗯', 'c':'𝗰', 'd':'𝗱', 'e':'𝗲', 'f':'𝗳', 'g':'𝗴', 'h':'𝗵', 'i':'𝗶', 'j':'𝗷', 'k':'𝗸', 'l':'𝗹', 'm':'𝗺', 'n':'𝗻', 'o':'𝗼', 'p':'𝗽', 'q':'𝗾', 'r':'𝗿', 's':'𝘀', 't':'𝘁', 'u':'𝘂', 'v':'𝘃', 'w':'𝘄', 'x':'𝘅', 'y':'𝘆', 'z':'𝘇' } 
+            },
+            { 
+                name: "Тонкий", 
+                category: "fancy",
+                chars: { 'a':'𝖺', 'b':'𝖻', 'c':'𝖼', 'd':'𝖽', 'e':'𝖾', 'f':'𝖿', 'g':'𝗀', 'h':'𝗁', 'i':'𝗂', 'j':'𝗃', 'k':'𝗄', 'l':'𝗅', 'm':'𝗆', 'n':'𝗇', 'o':'𝗈', 'p':'𝗉', 'q':'𝗊', 'r':'𝗋', 's':'𝗌', 't':'𝗍', 'u':'𝗎', 'v':'𝗏', 'w':'𝗐', 'x':'𝗑', 'y':'𝗒', 'z':'𝗓' } 
+            },
+            { 
+                name: "Моноширинный", 
+                category: "fancy",
+                chars: { 'a':'𝚊', 'b':'𝚋', 'c':'𝚌', 'd':'𝚍', 'e':'𝚎', 'f':'𝚏', 'g':'𝚐', 'h':'𝚑', 'i':'𝚒', 'j':'𝚓', 'k':'𝚔', 'l':'𝚕', 'm':'𝚖', 'n':'𝚗', 'o':'𝚘', 'p':'𝚙', 'q':'𝚚', 'r':'𝚛', 's':'𝚜', 't':'𝚝', 'u':'𝚞', 'v':'𝚟', 'w':'𝚠', 'x':'𝚡', 'y':'𝚢', 'z':'𝚣' } 
+            }
+        ];
+
+        let currentStyle = styles[0];
+        let currentText = '';
+        let currentCategory = 'all';
+
+        function convertText(text, style) {
+            if (!text) return '✨ Напиши что-нибудь...';
+            let result = '';
+            for (let char of text) {
+                if (style.chars[char]) {
+                    result += style.chars[char];
+                } else if (style.chars[char.toLowerCase()]) {
+                    result += style.chars[char.toLowerCase()];
+                } else if (style.chars[char.toUpperCase()]) {
+                    result += style.chars[char.toUpperCase()];
+                } else {
+                    result += char;
+                }
+            }
+            return result;
+        }
+
+        // РАБОЧАЯ ФУНКЦИЯ КОПИРОВАНИЯ
+        function copyResult() {
+            const resultText = document.getElementById('resultText').textContent;
+            
+            if (resultText === '✨ Напиши что-нибудь...') {
+                alert('Сначала введи текст!');
+                return;
+            }
+            
+            // Создаем временное поле
+            const textarea = document.createElement('textarea');
+            textarea.value = resultText;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            textarea.style.left = '-9999px';
+            document.body.appendChild(textarea);
+            
+            // Выделяем текст
+            textarea.select();
+            textarea.setSelectionRange(0, 99999);
+            
+            // Копируем
+            document.execCommand('copy');
+            
+            // Удаляем поле
+            document.body.removeChild(textarea);
+            
+            // Показываем успех
+            const copyBtn = document.querySelector('.copy-button');
+            const originalText = copyBtn.textContent;
+            copyBtn.textContent = '✅ СКОПИРОВАНО!';
+            copyBtn.classList.add('copied');
+            
+            setTimeout(() => {
+                copyBtn.textContent = originalText;
+                copyBtn.classList.remove('copied');
+            }, 2000);
+            
+            if (navigator.vibrate) {
+                navigator.vibrate(50);
+            }
+        }
+
+        function updateResult() {
+            const input = document.getElementById('inputText');
+            currentText = input.value;
+            document.getElementById('charCounter').textContent = `${currentText.length}/30`;
+            
+            if (currentText.trim() === '') {
+                document.getElementById('resultText').textContent = '✨ Напиши что-нибудь...';
+            } else {
+                const result = convertText(currentText, currentStyle);
+                document.getElementById('resultText').textContent = result;
+            }
+            
+            document.getElementById('activeStyleName').textContent = currentStyle.name;
+        }
+
+        function createStyleButtons(filter = 'all') {
+            const grid = document.getElementById('stylesGrid');
+            grid.innerHTML = '';
+            
+            const filteredStyles = filter === 'all' ? styles : styles.filter(s => s.category === filter);
+            
+            filteredStyles.forEach((style, index) => {
+                const card = document.createElement('div');
+                card.className = `style-card${style.name === currentStyle.name ? ' active' : ''}`;
+                
+                card.onclick = () => {
+                    document.querySelectorAll('.style-card').forEach(c => c.classList.remove('active'));
+                    card.classList.add('active');
+                    currentStyle = style;
+                    updateResult();
+                };
+                
+                const preview = convertText(currentText || 'Aa', style);
+                
+                card.innerHTML = `
+                    <div class="style-name">${style.name}</div>
+                    <div class="style-preview">${preview}</div>
+                `;
+                
+                grid.appendChild(card);
+            });
+            
+            document.getElementById('styleCount').textContent = filteredStyles.length + ' стилей';
+        }
+
+        function filterStyles(category) {
+            currentCategory = category;
+            document.querySelectorAll('.category-tab').forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+            createStyleButtons(category);
+        }
+
+        function randomStyle() {
+            const randomIndex = Math.floor(Math.random() * styles.length);
+            currentStyle = styles[randomIndex];
+            
+            document.querySelectorAll('.style-card').forEach((card, index) => {
+                if (index === randomIndex) {
+                    card.classList.add('active');
+                } else {
+                    card.classList.remove('active');
+                }
+            });
+            
+            updateResult();
+            
+            const btn = document.querySelector('.magic-button');
+            btn.style.transform = 'scale(1.2) rotate(180deg)';
+            setTimeout(() => {
+                btn.style.transform = 'scale(1) rotate(0deg)';
+            }, 300);
+        }
+
+        document.getElementById('inputText').addEventListener('input', updateResult);
+
+        createStyleButtons();
+        updateResult();
+        
+        tg.setHeaderColor('#667eea');
+        tg.setBackgroundColor('#f8f9fa');
+    </script>
+</body>
+  </html>
